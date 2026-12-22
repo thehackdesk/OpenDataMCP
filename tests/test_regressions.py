@@ -124,6 +124,33 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertEqual(gh["Authorization"], "Bearer test-token-xyz")
         self.assertNotIn("Authorization", other)
 
+    def test_string_arguments_coerced_and_bad_args_400(self):
+        call_tool("wikipedia_summary", {"title": 5},
+                  Client(opener=lambda url, headers: b"{}"))
+        with self.assertRaises(DataError):
+            call_tool("hn_top", [1], Client())
+
+    def test_non_xml_feed_502_not_dropped(self):
+        store = KeyStore(":memory:")
+        key = store.create("gwen", rate_limit=10)
+        client = Client(opener=lambda url, headers: b"not xml at all")
+        srv = ThreadingHTTPServer(("127.0.0.1", 0),
+                                  make_handler(store, client, "adm"))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        req = urllib.request.Request(
+            base + "/tools/call",
+            data=json.dumps({"name": "rss_fetch",
+                             "arguments": {"url": "https://example.com/feed"}}).encode(),
+            headers={"Content-Type": "application/json", "X-API-Key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                code = r.status
+        except urllib.error.HTTPError as e:
+            code = e.code
+        srv.shutdown()
+        self.assertIn(code, (400, 502))
+
     def test_readme_assets_exist(self):
         root = Path(__file__).resolve().parents[1]
         readme = (root / "README.md").read_text()

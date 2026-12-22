@@ -22,6 +22,9 @@ from .core import Client, DataError, call_tool
 from .keys import KeyStore
 
 
+MAX_BODY = 300_000  # room for 30k non-ASCII characters escaped in JSON
+
+
 def make_handler(store: KeyStore, client: Client, admin_token: str | None,
                  allow_llm: bool = False):
     class Handler(BaseHTTPRequestHandler):
@@ -39,7 +42,7 @@ def make_handler(store: KeyStore, client: Client, admin_token: str | None,
         def _body(self):
             try:
                 n = int(self.headers.get("Content-Length", 0))
-                if not 0 <= n <= 100_000:
+                if not 0 <= n <= MAX_BODY:
                     return {}
                 body = json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
@@ -86,6 +89,8 @@ def make_handler(store: KeyStore, client: Client, admin_token: str | None,
                     return self._send(200, {"result": data})
                 except (DataError, TypeError) as e:
                     return self._send(400, {"error": str(e)})
+                except Exception as e:  # always answer, e.g. a feed that is not XML
+                    return self._send(502, {"error": f"tool failed: {type(e).__name__}"})
             return self._send(404, {"error": "not found"})
 
     return Handler

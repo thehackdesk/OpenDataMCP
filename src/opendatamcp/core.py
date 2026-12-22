@@ -257,5 +257,8 @@ def call_tool(name: str, args: dict | None = None, client: Client | None = None)
     if name not in TOOLS:
         raise DataError(f"Unknown tool {name!r}. Available: {', '.join(sorted(TOOLS))}")
     fn, _desc, params = TOOLS[name]
-    args = {k: v for k, v in (args or {}).items() if k in params}
+    if args is not None and not isinstance(args, dict):
+        raise DataError("arguments must be an object.")
+    args = {k: str(v) if params[k] == "string" and v is not None else v
+            for k, v in (args or {}).items() if k in params}
     return fn(client or Client(), **args)
