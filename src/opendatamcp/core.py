@@ -5,6 +5,7 @@ No login, paywall, or platform-terms bypass. Stdlib only.
 """
 from __future__ import annotations
 
+import http.client
 import ipaddress
 import json
 import os
@@ -24,6 +25,54 @@ MIN_INTERVAL = 0.35  # seconds between requests to same host (politeness)
 
 class DataError(RuntimeError):
     pass
+
+
+def _assert_public_ip(address: str) -> None:
+    ip = ipaddress.ip_address(address)
+    # is_global is False for private/loopback/link-local/reserved AND
+    # shared CGNAT space 100.64.0.0/10.
+    if not ip.is_global or ip.is_multicast or ip.is_unspecified:
+        raise DataError("Feed URL resolves to a non-public address; refused (SSRF guard).")
+
+
+class _PeerCheck:
+    """Check the address actually connected to, so DNS rebinding cannot slip past."""
+
+    def connect(self):
+        super().connect()
+        try:
+            _assert_public_ip(self.sock.getpeername()[0])
+        except DataError:
+            self.close()
+            raise
+
+
+class _GuardedHTTPConnection(_PeerCheck, http.client.HTTPConnection):
+    pass
+
+
+class _GuardedHTTPSConnection(_PeerCheck, http.client.HTTPSConnection):
+    pass
+
+
+# Through a configured proxy the peer is the proxy itself, so it is not checked.
+class _GuardedHTTP(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        cls = http.client.HTTPConnection if req.has_proxy() else _GuardedHTTPConnection
+        return self.do_open(cls, req)
+
+
+class _GuardedHTTPS(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        cls = http.client.HTTPSConnection if req.has_proxy() else _GuardedHTTPSConnection
+        return self.do_open(cls, req)
+
+
+def _parse_xml(raw: bytes):
+    try:
+        return ET.fromstring(raw)
+    except ET.ParseError as e:
+        raise DataError(f"Source returned invalid XML: {e}") from e
 
 
 class _GuardedRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -62,10 +111,12 @@ class Client:
                 raw = self.opener(url, headers)
             else:
                 req = urllib.request.Request(url, headers=headers)
-                opener = (urllib.request.build_opener(_GuardedRedirectHandler(guard))
+                opener = (urllib.request.build_opener(_GuardedRedirectHandler(guard), _GuardedHTTP, _GuardedHTTPS)
                           if guard else urllib.request.build_opener())
                 with opener.open(req, timeout=TIMEOUT) as r:
                     raw = r.read(MAX_BYTES + 1)
+        except DataError:
+            raise
         except Exception as e:  # network / HTTP errors -> actionable message
             raise DataError(f"Request failed for {host}: {e}. Check network or retry later (rate limits apply).") from e
         if len(raw) > MAX_BYTES:
@@ -140,7 +191,7 @@ def wikipedia_summary(c: Client, title: str, lang: str = "en") -> dict:
 def arxiv_search(c: Client, query: str, limit=10) -> list:
     url = "https://export.arxiv.org/api/query?" + _q(
         {"search_query": f"all:{query}", "max_results": _limit(limit), "sortBy": "relevance"})
-    root = ET.fromstring(c.fetch(url, "application/atom+xml"))
+    root = _parse_xml(c.fetch(url, "application/atom+xml"))
     ns = {"a": "http://www.w3.org/2005/Atom"}
     out = []
     for e in root.findall("a:entry", ns):
@@ -192,16 +243,12 @@ def _assert_public_url(url: str) -> None:
     except socket.gaierror as e:
         raise DataError(f"Cannot resolve feed host: {e}") from e
     for info in infos:
-        ip = ipaddress.ip_address(info[4][0])
-        # is_global is False for private/loopback/link-local/reserved AND
-        # shared CGNAT space 100.64.0.0/10.
-        if not ip.is_global or ip.is_multicast or ip.is_unspecified:
-            raise DataError("Feed URL resolves to a non-public address; refused (SSRF guard).")
+        _assert_public_ip(info[4][0])
 
 
 def rss_fetch(c: Client, url: str, limit=10, _check=_assert_public_url) -> list:
     _check(url)
-    root = ET.fromstring(c.fetch(url, "application/rss+xml, application/atom+xml, text/xml",
+    root = _parse_xml(c.fetch(url, "application/rss+xml, application/atom+xml, text/xml",
                                  guard=_check))
     out = []
     for item in root.iter():

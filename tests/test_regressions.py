@@ -6,14 +6,15 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
-from http.server import ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from opendatamcp import cli
-from opendatamcp.core import (Client, DataError, _GuardedRedirectHandler,
+from opendatamcp.core import (Client, DataError, _GuardedHTTPConnection,
+                              _GuardedRedirectHandler, _parse_xml,
                               _assert_public_url, call_tool)
 from opendatamcp.http_server import make_handler
 from opendatamcp.keys import KeyStore
@@ -150,6 +151,19 @@ class ReviewFixesTest(unittest.TestCase):
             code = e.code
         srv.shutdown()
         self.assertIn(code, (400, 502))
+
+    def test_connected_address_is_checked(self):
+        # Simulates rebinding: URL guard passed, but connected host is local.
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler)
+        self.addCleanup(srv.server_close)
+        conn = _GuardedHTTPConnection("127.0.0.1", srv.server_port, timeout=5)
+        with self.assertRaises(DataError):
+            conn.connect()
+
+    def test_invalid_xml_clean_error(self):
+        with self.assertRaises(DataError) as cm:
+            _parse_xml(b"not xml at all")
+        self.assertIn("invalid XML", str(cm.exception))
 
     def test_readme_assets_exist(self):
         root = Path(__file__).resolve().parents[1]
