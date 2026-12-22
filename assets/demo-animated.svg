@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600" role="img" aria-label="Animated terminal demo: opendata weather, Wikipedia and source list commands run with no API key">
+  <title>OpenDataMCP terminal demo</title>
+  <style>
+.b1 { animation: b1 15.0s linear infinite; }
+@keyframes b1 { 0%, 2.0% { opacity: 0; } 3.7%, 92.0% { opacity: 1; } 96.0%, 100% { opacity: 0; } }
+.c1 { transform-box: fill-box; transform-origin: right center; transform: scaleX(0); animation: c1 15.0s steps(37) infinite; }
+@keyframes c1 { 0%, 2.7% { transform: scaleX(1); } 14.7%, 92.0% { transform: scaleX(0); } 96.0%, 100% { transform: scaleX(1); } }
+.o1 { animation: o1 15.0s linear infinite; }
+@keyframes o1 { 0%, 16.7% { opacity: 0; } 18.3%, 92.0% { opacity: 1; } 96.0%, 100% { opacity: 0; } }
+.b2 { animation: b2 15.0s linear infinite; }
+@keyframes b2 { 0%, 30.0% { opacity: 0; } 31.7%, 92.0% { opacity: 1; } 96.0%, 100% { opacity: 0; } }
+.c2 { transform-box: fill-box; transform-origin: right center; transform: scaleX(0); animation: c2 15.0s steps(37) infinite; }
+@keyframes c2 { 0%, 30.7% { transform: scaleX(1); } 42.7%, 92.0% { transform: scaleX(0); } 96.0%, 100% { transform: scaleX(1); } }
+.o2 { animation: o2 15.0s linear infinite; }
+@keyframes o2 { 0%, 44.7% { opacity: 0; } 46.3%, 92.0% { opacity: 1; } 96.0%, 100% { opacity: 0; } }
+.b3 { animation: b3 15.0s linear infinite; }
+@keyframes b3 { 0%, 58.0% { opacity: 0; } 59.7%, 92.0% { opacity: 1; } 96.0%, 100% { opacity: 0; } }
+.c3 { transform-box: fill-box; transform-origin: right center; transform: scaleX(0); animation: c3 15.0s steps(21) infinite; }
+@keyframes c3 { 0%, 58.7% { transform: scaleX(1); } 66.7%, 92.0% { transform: scaleX(0); } 96.0%, 100% { transform: scaleX(1); } }
+.o3 { animation: o3 15.0s linear infinite; }
+@keyframes o3 { 0%, 68.7% { opacity: 0; } 70.3%, 92.0% { opacity: 1; } 96.0%, 100% { opacity: 0; } }
+.b4 { animation: b4 15.0s linear infinite; }
+@keyframes b4 { 0%, 74.7% { opacity: 0; } 76.3%, 92.0% { opacity: 1; } 96.0%, 100% { opacity: 0; } }
+.pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { 0% { transform: scale(.6); opacity: .8; } 70% { opacity: 0; } 100% { transform: scale(2.8); opacity: 0; } }
+.cursor { animation: blink 1.06s steps(1) infinite; }
+@keyframes blink { 0%,55% { opacity: 1; } 56%,100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .b1,.b2,.b3,.b4,.o1,.o2,.o3,.c1,.c2,.c3,.pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { 0% { transform: scale(.6); opacity: .8; } 70% { opacity: 0; } 100% { transform: scale(2.8); opacity: 0; } }
+.cursor { animation: none !important; }
+  .c1,.c2,.c3 { transform: scaleX(0); }
+}
+  </style>
+  <rect width="1040" height="600" rx="18" fill="#0d1626"/>
+  <rect width="1040" height="56" rx="18" fill="#111c2e"/>
+  <rect y="38" width="1040" height="18" fill="#111c2e"/>
+  <circle cx="36" cy="28" r="8" fill="#f87171"/><circle cx="64" cy="28" r="8" fill="#fbbf24"/><circle cx="92" cy="28" r="8" fill="#34d399"/>
+  <text x="520" y="36" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="19" fill="#94a3b8">opendata · live signal · no API key needed</text>
+
+  <g stroke="#2dd4bf" fill="none" stroke-width="2">
+    <circle class="pulse" cx="986" cy="28" r="5"/>
+  </g>
+  <circle cx="986" cy="28" r="3.5" fill="#2dd4bf"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22">
+    <g class="b1"><text x="56" y="116" fill="#2dd4bf">$</text><text x="86" y="116" fill="#f1f5f9">opendata weather_forecast place=Dhaka</text><rect class="c1" x="84" y="92" width="500" height="32" fill="#0d1626"/></g>
+    <g class="o1"><text x="86" y="158" fill="#cbd5e1">{ "place": "Dhaka", "country": "Bangladesh",</text><text x="86" y="192" fill="#cbd5e1">  "temperature_2m": 22.8, "humidity": 57,</text><text x="86" y="226" fill="#cbd5e1">  "wind_speed_10m": 5.2 }  <tspan fill="#64748b"># Open-Meteo, free</tspan></text></g>
+    <g class="b2"><text x="56" y="292" fill="#2dd4bf">$</text><text x="86" y="292" fill="#f1f5f9">opendata wikipedia_summary title=Dhaka</text><rect class="c2" x="84" y="268" width="510" height="32" fill="#0d1626"/></g>
+    <g class="o2"><text x="86" y="334" fill="#cbd5e1">"Dhaka is the capital and largest city of</text><text x="86" y="368" fill="#cbd5e1"> Bangladesh…"  <tspan fill="#64748b"># Wikipedia REST, free</tspan></text></g>
+    <g class="b3"><text x="56" y="434" fill="#2dd4bf">$</text><text x="86" y="434" fill="#f1f5f9">opendata list_sources</text><rect class="c3" x="84" y="410" width="290" height="32" fill="#0d1626"/></g>
+    <g class="o3"><text x="86" y="476" fill="#2dd4bf">8 public sources · key required: none</text></g>
+    <g class="b4"><text x="56" y="540" fill="#2dd4bf">$</text>
+      <rect class="cursor" x="86" y="518" width="13" height="26" fill="#2dd4bf"/></g>
+  </g>
+</svg>

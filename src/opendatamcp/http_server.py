@@ -1,0 +1,87 @@
+"""Optional hosted mode: HTTP API guarded by host-issued free API keys.
+
+  GET  /health                 -> {"ok": true}            (no key)
+  POST /tools/call             -> {"name": ..., "arguments": {...}}
+                                  header: X-API-Key: fpdm_...  (or Authorization: Bearer ...)
+  POST /admin/keys             -> issue a free key; header X-Admin-Token must
+                                  match env OPENDATAMCP_ADMIN_TOKEN.
+                                  Body: {"name": "alice", "rate_limit": 60}
+                                  The plaintext key is returned once only.
+
+Bind defaults to 127.0.0.1; put it behind your own HTTPS reverse proxy
+before exposing it publicly. Local MCP/CLI mode needs no key at all.
+"""
+from __future__ import annotations
+
+import hmac
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from .core import Client, DataError, call_tool
+from .keys import KeyStore
+
+
+def make_handler(store: KeyStore, client: Client, admin_token: str | None):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *a):  # keep logs quiet; never log keys
+            pass
+
+        def _send(self, code, obj):
+            body = json.dumps(obj, ensure_ascii=False).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _body(self):
+            try:
+                return json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            except (ValueError, json.JSONDecodeError):
+                return {}
+
+        def do_GET(self):
+            if self.path == "/health":
+                self._send(200, {"ok": True})
+            else:
+                self._send(404, {"error": "not found"})
+
+        def do_POST(self):
+            if self.path == "/admin/keys":
+                token = self.headers.get("X-Admin-Token", "")
+                if not admin_token or not hmac.compare_digest(token, admin_token):
+                    return self._send(401, {"error": "admin token required"})
+                body = self._body()
+                name = str(body.get("name") or "").strip()
+                if not name:
+                    return self._send(400, {"error": "name is required"})
+                key = store.create(name, int(body.get("rate_limit") or 60))
+                return self._send(201, {"name": name, "api_key": key,
+                                        "note": "Shown once. Store it safely; only a hash is kept."})
+            if self.path == "/tools/call":
+                key = self.headers.get("X-API-Key") or \
+                    (self.headers.get("Authorization", "").removeprefix("Bearer ").strip() or None)
+                row = store.authenticate(key)
+                if row is None:
+                    return self._send(401, {"error": "valid API key required (X-API-Key header)"})
+                if not store.check_rate(row):
+                    return self._send(429, {"error": f"rate limit exceeded ({row['rate_limit']}/min for this key)"})
+                body = self._body()
+                try:
+                    data = call_tool(str(body.get("name", "")), body.get("arguments") or {}, client)
+                    return self._send(200, {"result": data})
+                except (DataError, TypeError) as e:
+                    return self._send(400, {"error": str(e)})
+            return self._send(404, {"error": "not found"})
+
+    return Handler
+
+
+def serve(host: str = "127.0.0.1", port: int = 8765, db_path: str = "opendatamcp-keys.db"):
+    store = KeyStore(db_path)
+    admin = os.environ.get("OPENDATAMCP_ADMIN_TOKEN")
+    server = ThreadingHTTPServer((host, port), make_handler(store, Client(), admin))
+    print(f"opendata hosted mode on http://{host}:{port} "
+          f"(admin key issuing: {'on' if admin else 'off — set OPENDATAMCP_ADMIN_TOKEN'})")
+    server.serve_forever()

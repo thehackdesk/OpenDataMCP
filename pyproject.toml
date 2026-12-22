@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opendatamcp"
+version = "0.1.0"
+description = "Free public-data MCP server and CLI. Official/public APIs only, no API key required."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "thehackdesk" }]
+keywords = ["mcp", "agent", "public-data", "api"]
+
+[project.scripts]
+opendatamcp = "opendatamcp.server:main"
+opendata = "opendatamcp.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

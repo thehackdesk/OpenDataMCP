@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="OpenDataMCP — free public-data tools for AI agents">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#0e1b2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <!-- node graph motif -->
+  <g stroke="#1e3a52" stroke-width="1.5">
+    <line x1="880" y1="120" x2="1010" y2="210"/><line x1="1010" y1="210" x2="1150" y2="130"/>
+    <line x1="1010" y1="210" x2="1080" y2="350"/><line x1="880" y1="120" x2="930" y2="300"/>
+    <line x1="930" y1="300" x2="1080" y2="350"/><line x1="1080" y1="350" x2="1180" y2="470"/>
+    <line x1="930" y1="300" x2="860" y2="460"/><line x1="860" y1="460" x2="1010" y2="520"/>
+    <line x1="1080" y1="350" x2="1010" y2="520"/>
+  </g>
+  <g fill="#2dd4bf">
+    <circle cx="880" cy="120" r="7"/><circle cx="1150" cy="130" r="6"/>
+    <circle cx="930" cy="300" r="6"/><circle cx="1180" cy="470" r="7"/>
+    <circle cx="860" cy="460" r="6"/><circle cx="1010" cy="520" r="6"/>
+  </g>
+  <circle cx="1010" cy="210" r="13" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <circle cx="1010" cy="210" r="5" fill="#38bdf8"/>
+  <circle cx="1080" cy="350" r="11" fill="none" stroke="#2dd4bf" stroke-width="3"/>
+  <circle cx="1080" cy="350" r="4" fill="#2dd4bf"/>
+
+  <text x="96" y="196" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="6" fill="#2dd4bf">FREE · OPEN SOURCE · NO API KEY</text>
+  <text x="92" y="300" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="104" font-weight="800" fill="#f1f5f9">OpenData<tspan fill="url(#accent)">MCP</tspan></text>
+  <text x="96" y="368" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="34" fill="#cbd5e1">Public-data tools for AI agents — MCP server + CLI</text>
+  <text x="96" y="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#94a3b8">Hacker News · GitHub · Wikipedia · arXiv · OpenAlex</text>
+  <text x="96" y="460" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#94a3b8">Crossref · Weather · RSS — official/public APIs only</text>
+
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="600">
+    <rect x="96" y="510" width="212" height="52" rx="26" fill="none" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="202" y="545" text-anchor="middle" fill="#2dd4bf">12 tools</text>
+    <rect x="328" y="510" width="252" height="52" rx="26" fill="none" stroke="#38bdf8" stroke-width="2"/>
+    <text x="454" y="545" text-anchor="middle" fill="#38bdf8">Python stdlib only</text>
+    <rect x="600" y="510" width="190" height="52" rx="26" fill="none" stroke="#94a3b8" stroke-width="2"/>
+    <text x="695" y="545" text-anchor="middle" fill="#cbd5e1">MIT license</text>
+  </g>
+</svg>
