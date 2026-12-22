@@ -38,9 +38,13 @@ def make_handler(store: KeyStore, client: Client, admin_token: str | None,
 
         def _body(self):
             try:
-                return json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-            except (ValueError, json.JSONDecodeError):
+                n = int(self.headers.get("Content-Length", 0))
+                if not 0 <= n <= 100_000:
+                    return {}
+                body = json.loads(self.rfile.read(n) or b"{}")
+            except ValueError:
                 return {}
+            return body if isinstance(body, dict) else {}
 
         def do_GET(self):
             if self.path == "/health":
@@ -74,9 +78,9 @@ def make_handler(store: KeyStore, client: Client, admin_token: str | None,
                 body = self._body()
                 if body.get("name") == "llm_summarize" and not allow_llm:
                     # Hosted default OFF: it would spend the SERVER's BYOK key.
-                    # Host opts in with OPENDATAMCP_ALLOW_LLM=1.
+                    # Host opts in with OPENDATAMCP_HOSTED_LLM=1.
                     return self._send(403, {"error": "llm_summarize is disabled in hosted mode "
-                                            "(host can opt in: OPENDATAMCP_ALLOW_LLM=1)"})
+                                            "(host can opt in: OPENDATAMCP_HOSTED_LLM=1)"})
                 try:
                     data = call_tool(str(body.get("name", "")), body.get("arguments") or {}, client)
                     return self._send(200, {"result": data})
@@ -90,7 +94,7 @@ def make_handler(store: KeyStore, client: Client, admin_token: str | None,
 def serve(host: str = "127.0.0.1", port: int = 8765, db_path: str = "opendatamcp-keys.db"):
     store = KeyStore(db_path)
     admin = os.environ.get("OPENDATAMCP_ADMIN_TOKEN")
-    allow_llm = os.environ.get("OPENDATAMCP_ALLOW_LLM") == "1"
+    allow_llm = os.environ.get("OPENDATAMCP_HOSTED_LLM") == "1" or os.environ.get("OPENDATAMCP_ALLOW_LLM") == "1"
     server = ThreadingHTTPServer((host, port), make_handler(store, Client(), admin, allow_llm))
     print(f"opendata hosted mode on http://{host}:{port} "
           f"(admin key issuing: {'on' if admin else 'off — set OPENDATAMCP_ADMIN_TOKEN'})")

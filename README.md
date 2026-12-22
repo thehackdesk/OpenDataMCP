@@ -190,7 +190,7 @@ curl -X POST http://127.0.0.1:8765/admin/keys \
 Responses: `401` for a missing/invalid key, `429` when a key exceeds its
 per-minute limit. **`llm_summarize` is disabled in hosted mode by
 default** — it would spend the server's own BYOK key. The host can opt in
-with `OPENDATAMCP_ALLOW_LLM=1`. Keep the keys database (`opendatamcp-keys.db`) out of
+with `OPENDATAMCP_HOSTED_LLM=1`. Keep the keys database (`opendatamcp-keys.db`) out of
 git — it is already in `.gitignore`.
 
 ## Sources, keys, and limits
