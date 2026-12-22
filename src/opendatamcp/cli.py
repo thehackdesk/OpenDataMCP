@@ -51,7 +51,10 @@ def main(argv=None) -> int:
             print(f"Bad argument {a!r}; use key=value", file=sys.stderr)
             return 2
         k, v = a.split("=", 1)
-        args[k] = int(v) if v.isdigit() else v
+        # Coerce only where the tool schema says integer, so a numeric
+        # string title (e.g. title=2026) stays a string.
+        params = TOOLS.get(argv[0], (None, None, {}))[2]
+        args[k] = int(v) if params.get(k) == "integer" and v.lstrip("-").isdigit() else v
     try:
         print(json.dumps(call_tool(argv[0], args), ensure_ascii=False, indent=2))
         return 0

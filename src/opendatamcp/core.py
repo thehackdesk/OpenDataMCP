@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import os
 import re
 import socket
 import time
@@ -25,14 +26,24 @@ class DataError(RuntimeError):
     pass
 
 
+class _GuardedRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Re-run the SSRF guard on every redirect hop."""
+    def __init__(self, guard):
+        self._guard = guard
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        self._guard(newurl)  # raises DataError for non-public targets
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 @dataclass
 class Client:
     cache_ttl: int = 300
+    cache_max: int = 128  # max cached responses (oldest evicted)
     _cache: dict = field(default_factory=dict)
     _last: dict = field(default_factory=dict)
     opener: object = None  # injectable for tests: callable(url, headers) -> bytes
 
-    def fetch(self, url: str, accept: str = "application/json") -> bytes:
+    def fetch(self, url: str, accept: str = "application/json", guard=None) -> bytes:
         now = time.monotonic()
         hit = self._cache.get(url)
         if hit and now - hit[0] < self.cache_ttl:
@@ -43,18 +54,25 @@ class Client:
             time.sleep(wait)
         self._last[host] = time.monotonic()
         headers = {"User-Agent": USER_AGENT, "Accept": accept}
+        if host == "api.github.com" and os.environ.get("GITHUB_TOKEN"):
+            # Optional BYOK: raises GitHub rate limit. Never logged.
+            headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
         try:
             if self.opener is not None:
                 raw = self.opener(url, headers)
             else:
                 req = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                opener = (urllib.request.build_opener(_GuardedRedirectHandler(guard))
+                          if guard else urllib.request.build_opener())
+                with opener.open(req, timeout=TIMEOUT) as r:
                     raw = r.read(MAX_BYTES + 1)
         except Exception as e:  # network / HTTP errors -> actionable message
             raise DataError(f"Request failed for {host}: {e}. Check network or retry later (rate limits apply).") from e
         if len(raw) > MAX_BYTES:
             raise DataError("Response too large (>2 MB); narrow the query.")
         self._cache[url] = (time.monotonic(), raw)
+        while len(self._cache) > self.cache_max:
+            self._cache.pop(next(iter(self._cache)))  # evict oldest
         return raw
 
     def get_json(self, url: str):
@@ -175,13 +193,16 @@ def _assert_public_url(url: str) -> None:
         raise DataError(f"Cannot resolve feed host: {e}") from e
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+        # is_global is False for private/loopback/link-local/reserved AND
+        # shared CGNAT space 100.64.0.0/10.
+        if not ip.is_global or ip.is_multicast or ip.is_unspecified:
             raise DataError("Feed URL resolves to a non-public address; refused (SSRF guard).")
 
 
 def rss_fetch(c: Client, url: str, limit=10, _check=_assert_public_url) -> list:
     _check(url)
-    root = ET.fromstring(c.fetch(url, "application/rss+xml, application/atom+xml, text/xml"))
+    root = ET.fromstring(c.fetch(url, "application/rss+xml, application/atom+xml, text/xml",
+                                 guard=_check))
     out = []
     for item in root.iter():
         if item.tag.rsplit("}", 1)[-1] in ("item", "entry"):

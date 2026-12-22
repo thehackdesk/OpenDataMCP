@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/MCP-stdio-2dd4bf" alt="MCP stdio server">
   <img src="https://img.shields.io/badge/API_key-not_required-38bdf8" alt="No API key required">
   <img src="https://img.shields.io/badge/dependencies-none-94a3b8" alt="No dependencies">
-  <img src="https://img.shields.io/badge/tests-14%2F14-2dd4bf" alt="Tests 14/14">
+  <img src="https://img.shields.io/badge/tests-22%2F22-2dd4bf" alt="Tests 22/22">
 </p>
 
 <p align="center">
@@ -188,7 +188,9 @@ curl -X POST http://127.0.0.1:8765/admin/keys \
 ```
 
 Responses: `401` for a missing/invalid key, `429` when a key exceeds its
-per-minute limit. Keep the keys database (`opendatamcp-keys.db`) out of
+per-minute limit. **`llm_summarize` is disabled in hosted mode by
+default** — it would spend the server's own BYOK key. The host can opt in
+with `OPENDATAMCP_ALLOW_LLM=1`. Keep the keys database (`opendatamcp-keys.db`) out of
 git — it is already in `.gitignore`.
 
 ## Sources, keys, and limits
@@ -196,7 +198,7 @@ git — it is already in `.gitignore`.
 | Source | API key | Notes |
 | --- | --- | --- |
 | Hacker News (Firebase + Algolia) | None | Public API; be polite |
-| GitHub public API | None | 60 requests/hour per IP unauthenticated |
+| GitHub public API | None (optional `GITHUB_TOKEN` env raises the limit; sent only to api.github.com, never logged) | 60 requests/hour per IP unauthenticated |
 | Wikipedia REST | None | Descriptive User-Agent sent |
 | arXiv API | None | Keep calls spaced (≥3 s recommended by arXiv) |
 | OpenAlex | None | Polite pool |
@@ -232,5 +234,5 @@ see [SECURITY.md](SECURITY.md).
 MIT — see [LICENSE](LICENSE).
 
 <sub>README artwork is animated SVG (CSS/SMIL, no JavaScript) and respects
-`prefers-reduced-motion`; static versions are in `assets/banner.png` and
-`assets/architecture.png`.</sub>
+`prefers-reduced-motion`; static versions are `assets/banner.svg` and
+`assets/architecture.svg`.</sub>

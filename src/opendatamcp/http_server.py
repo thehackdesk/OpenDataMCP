@@ -22,7 +22,8 @@ from .core import Client, DataError, call_tool
 from .keys import KeyStore
 
 
-def make_handler(store: KeyStore, client: Client, admin_token: str | None):
+def make_handler(store: KeyStore, client: Client, admin_token: str | None,
+                 allow_llm: bool = False):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *a):  # keep logs quiet; never log keys
             pass
@@ -56,7 +57,10 @@ def make_handler(store: KeyStore, client: Client, admin_token: str | None):
                 name = str(body.get("name") or "").strip()
                 if not name:
                     return self._send(400, {"error": "name is required"})
-                key = store.create(name, int(body.get("rate_limit") or 60))
+                rate = body.get("rate_limit", 60)
+                if isinstance(rate, bool) or not isinstance(rate, int) or not 1 <= rate <= 10000:
+                    return self._send(400, {"error": "rate_limit must be an integer 1-10000"})
+                key = store.create(name, rate)
                 return self._send(201, {"name": name, "api_key": key,
                                         "note": "Shown once. Store it safely; only a hash is kept."})
             if self.path == "/tools/call":
@@ -68,6 +72,11 @@ def make_handler(store: KeyStore, client: Client, admin_token: str | None):
                 if not store.check_rate(row):
                     return self._send(429, {"error": f"rate limit exceeded ({row['rate_limit']}/min for this key)"})
                 body = self._body()
+                if body.get("name") == "llm_summarize" and not allow_llm:
+                    # Hosted default OFF: it would spend the SERVER's BYOK key.
+                    # Host opts in with OPENDATAMCP_ALLOW_LLM=1.
+                    return self._send(403, {"error": "llm_summarize is disabled in hosted mode "
+                                            "(host can opt in: OPENDATAMCP_ALLOW_LLM=1)"})
                 try:
                     data = call_tool(str(body.get("name", "")), body.get("arguments") or {}, client)
                     return self._send(200, {"result": data})
@@ -81,7 +90,8 @@ def make_handler(store: KeyStore, client: Client, admin_token: str | None):
 def serve(host: str = "127.0.0.1", port: int = 8765, db_path: str = "opendatamcp-keys.db"):
     store = KeyStore(db_path)
     admin = os.environ.get("OPENDATAMCP_ADMIN_TOKEN")
-    server = ThreadingHTTPServer((host, port), make_handler(store, Client(), admin))
+    allow_llm = os.environ.get("OPENDATAMCP_ALLOW_LLM") == "1"
+    server = ThreadingHTTPServer((host, port), make_handler(store, Client(), admin, allow_llm))
     print(f"opendata hosted mode on http://{host}:{port} "
           f"(admin key issuing: {'on' if admin else 'off — set OPENDATAMCP_ADMIN_TOKEN'})")
     server.serve_forever()

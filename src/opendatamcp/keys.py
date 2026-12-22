@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import secrets
 import sqlite3
+import threading
 import time
 
 PREFIX = "fpdm_"
@@ -21,6 +22,7 @@ def _hash(key: str) -> str:
 
 class KeyStore:
     def __init__(self, db_path: str = "opendatamcp-keys.db"):
+        self._lock = threading.Lock()  # ThreadingHTTPServer shares one store
         self.db = sqlite3.connect(db_path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(
@@ -36,7 +38,7 @@ class KeyStore:
         )
         self.db.commit()
 
-    def create(self, name: str, rate_limit: int = 60) -> str:
+    def _create_locked(self, name: str, rate_limit: int = 60) -> str:
         """Create a key; returns the plaintext ONCE. Only its hash is stored."""
         key = PREFIX + secrets.token_urlsafe(32)
         self.db.execute(
@@ -45,19 +47,19 @@ class KeyStore:
         self.db.commit()
         return key
 
-    def list(self) -> list:
+    def _list_locked(self) -> list:
         rows = self.db.execute(
             "SELECT id,name,prefix,rate_limit,created_at,revoked_at FROM api_keys ORDER BY id")
         return [dict(r) for r in rows]
 
-    def revoke(self, key_id: int) -> bool:
+    def _revoke_locked(self, key_id: int) -> bool:
         cur = self.db.execute(
             "UPDATE api_keys SET revoked_at=? WHERE id=? AND revoked_at IS NULL",
             (time.time(), int(key_id)))
         self.db.commit()
         return cur.rowcount > 0
 
-    def authenticate(self, key: str | None):
+    def _authenticate_locked(self, key: str | None):
         """Return key row dict if valid and not revoked, else None."""
         if not key or not key.startswith(PREFIX):
             return None
@@ -66,7 +68,7 @@ class KeyStore:
             (_hash(key),)).fetchone()
         return dict(row) if row else None
 
-    def check_rate(self, key_row: dict, now: float | None = None) -> bool:
+    def _check_rate_locked(self, key_row: dict, now: float | None = None) -> bool:
         """Fixed 60-second window per key. True if within limit (and counts the call)."""
         window = int((now or time.time()) // 60)
         self.db.execute(
@@ -78,3 +80,13 @@ class KeyStore:
             "SELECT count FROM key_usage WHERE key_id=? AND window_start=?",
             (key_row["id"], window)).fetchone()[0]
         return count <= key_row["rate_limit"]
+
+
+# Public wrappers: serialize all SQLite access behind one lock.
+for _name in ("create", "list", "revoke", "authenticate", "check_rate"):
+    def _make(name):
+        def wrapper(self, *a, **kw):
+            with self._lock:
+                return getattr(self, f"_{name}_locked")(*a, **kw)
+        return wrapper
+    setattr(KeyStore, _name, _make(_name))

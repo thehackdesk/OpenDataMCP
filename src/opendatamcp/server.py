@@ -15,7 +15,7 @@ PROTOCOL = "2024-11-05"
 def tool_defs() -> list:
     out = []
     for name, (_fn, desc, params) in sorted(TOOLS.items()):
-        required = [k for k in params if k not in ("limit", "lang")]
+        required = [k for k in params if k not in ("limit", "lang", "instruction")]
         out.append({
             "name": name,
             "description": desc + " (free public source, no API key required)",
