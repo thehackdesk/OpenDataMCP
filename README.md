@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/MCP-stdio-2dd4bf" alt="MCP stdio server">
   <img src="https://img.shields.io/badge/API_key-not_required-38bdf8" alt="No API key required">
   <img src="https://img.shields.io/badge/dependencies-none-94a3b8" alt="No dependencies">
-  <img src="https://img.shields.io/badge/tests-26%2F26-2dd4bf" alt="Tests 26/26">
+  <img src="https://img.shields.io/badge/tests-27%2F27-2dd4bf" alt="Tests 27/27">
 </p>
 
 <p align="center">

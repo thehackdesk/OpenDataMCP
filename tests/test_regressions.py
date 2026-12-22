@@ -1,4 +1,5 @@
 """Regression tests for the 2026-12-22 external review fixes."""
+import io
 import json
 import os
 import sys
@@ -12,7 +13,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from opendatamcp import cli
+from opendatamcp import cli, server
 from opendatamcp.core import (Client, DataError, _GuardedHTTPConnection,
                               _GuardedRedirectHandler, _parse_xml,
                               _assert_public_url, call_tool)
@@ -164,6 +165,13 @@ class ReviewFixesTest(unittest.TestCase):
         with self.assertRaises(DataError) as cm:
             _parse_xml(b"not xml at all")
         self.assertIn("invalid XML", str(cm.exception))
+
+    def test_mcp_server_survives_non_object_json(self):
+        stdin = io.StringIO('[1]\n5\n{"id": 1, "method": "ping"}\n')
+        with mock.patch("sys.stdin", stdin), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            server.main()
+        self.assertEqual(json.loads(out.getvalue())["id"], 1)
 
     def test_readme_assets_exist(self):
         root = Path(__file__).resolve().parents[1]
