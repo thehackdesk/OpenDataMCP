@@ -100,7 +100,8 @@ def serve(host: str = "127.0.0.1", port: int = 8765, db_path: str = "opendatamcp
     store = KeyStore(db_path)
     admin = os.environ.get("OPENDATAMCP_ADMIN_TOKEN")
     allow_llm = os.environ.get("OPENDATAMCP_HOSTED_LLM") == "1" or os.environ.get("OPENDATAMCP_ALLOW_LLM") == "1"
-    server = ThreadingHTTPServer((host, port), make_handler(store, Client(), admin, allow_llm))
+    server = ThreadingHTTPServer((host, port), make_handler(
+        store, Client(use_github_token=False), admin, allow_llm))
     print(f"opendata hosted mode on http://{host}:{port} "
           f"(admin key issuing: {'on' if admin else 'off — set OPENDATAMCP_ADMIN_TOKEN'})")
     server.serve_forever()

@@ -31,7 +31,7 @@ def _assert_public_ip(address: str) -> None:
     ip = ipaddress.ip_address(address)
     # is_global is False for private/loopback/link-local/reserved AND
     # shared CGNAT space 100.64.0.0/10.
-    if not ip.is_global or ip.is_multicast or ip.is_unspecified:
+    if not ip.is_global or ip.is_multicast or ip.is_unspecified or ip.is_reserved:
         raise DataError("Feed URL resolves to a non-public address; refused (SSRF guard).")
 
 
@@ -90,6 +90,7 @@ class Client:
     cache_max: int = 128  # max cached responses (oldest evicted)
     _cache: dict = field(default_factory=dict)
     _last: dict = field(default_factory=dict)
+    use_github_token: bool = True  # hosted mode turns this off
     opener: object = None  # injectable for tests: callable(url, headers) -> bytes
 
     def fetch(self, url: str, accept: str = "application/json", guard=None) -> bytes:
@@ -103,7 +104,7 @@ class Client:
             time.sleep(wait)
         self._last[host] = time.monotonic()
         headers = {"User-Agent": USER_AGENT, "Accept": accept}
-        if host == "api.github.com" and os.environ.get("GITHUB_TOKEN"):
+        if self.use_github_token and host == "api.github.com" and os.environ.get("GITHUB_TOKEN"):
             # Optional BYOK: raises GitHub rate limit. Never logged.
             headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
         try:
