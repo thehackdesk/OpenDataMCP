@@ -76,7 +76,7 @@ Example output shape from `opendata weather_forecast place=Paris` (values vary):
   "latitude": 48.8566,
   "longitude": 2.3522,
   "current": {
-    "time": "2026-12-22T15:45",
+    "time": "<current local time>",
     "temperature_2m": 22.8,
     "relative_humidity_2m": 57,
     "wind_speed_10m": 5.2
