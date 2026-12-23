@@ -32,9 +32,9 @@ class ToolsTest(unittest.TestCase):
             call_tool("github_repo", {"owner": "../x", "repo": "r"}, c)
 
     def test_wikipedia(self):
-        c = fake_client({"wikipedia.org": {"title": "Dhaka", "extract": "Capital.",
-                                           "content_urls": {"desktop": {"page": "https://en.wikipedia.org/wiki/Dhaka"}}}})
-        self.assertEqual(call_tool("wikipedia_summary", {"title": "Dhaka"}, c)["extract"], "Capital.")
+        c = fake_client({"wikipedia.org": {"title": "Paris", "extract": "Capital.",
+                                           "content_urls": {"desktop": {"page": "https://en.wikipedia.org/wiki/Paris"}}}})
+        self.assertEqual(call_tool("wikipedia_summary", {"title": "Paris"}, c)["extract"], "Capital.")
 
     def test_arxiv(self):
         xml = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Paper</title>
@@ -45,10 +45,10 @@ class ToolsTest(unittest.TestCase):
         self.assertEqual(out[0]["authors"], ["Ada"])
 
     def test_weather(self):
-        c = fake_client({"geocoding-api": {"results": [{"name": "Dhaka", "country": "Bangladesh",
+        c = fake_client({"geocoding-api": {"results": [{"name": "Paris", "country": "France",
                                                          "latitude": 23.7, "longitude": 90.4}]},
                          "api.open-meteo": {"current": {"temperature_2m": 30}, "daily": {}}})
-        self.assertEqual(call_tool("weather_forecast", {"place": "Dhaka"}, c)["place"], "Dhaka")
+        self.assertEqual(call_tool("weather_forecast", {"place": "Paris"}, c)["place"], "Paris")
 
     def test_rss_and_ssrf_guard(self):
         xml = b"""<rss><channel><item><title>Post</title><link>https://example.com/1</link>

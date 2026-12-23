@@ -43,10 +43,10 @@
   </g>
   <circle cx="986" cy="28" r="3.5" fill="#2dd4bf"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22">
-    <g class="b1"><text x="56" y="116" fill="#2dd4bf">$</text><text x="86" y="116" fill="#f1f5f9">opendata weather_forecast place=Dhaka</text><rect class="c1" x="84" y="92" width="500" height="32" fill="#0d1626"/></g>
-    <g class="o1"><text x="86" y="158" fill="#cbd5e1">{ "place": "Dhaka", "country": "Bangladesh",</text><text x="86" y="192" fill="#cbd5e1">  "temperature_2m": 22.8, "humidity": 57,</text><text x="86" y="226" fill="#cbd5e1">  "wind_speed_10m": 5.2 }  <tspan fill="#64748b"># Open-Meteo, free</tspan></text></g>
-    <g class="b2"><text x="56" y="292" fill="#2dd4bf">$</text><text x="86" y="292" fill="#f1f5f9">opendata wikipedia_summary title=Dhaka</text><rect class="c2" x="84" y="268" width="510" height="32" fill="#0d1626"/></g>
-    <g class="o2"><text x="86" y="334" fill="#cbd5e1">"Dhaka is the capital and largest city of</text><text x="86" y="368" fill="#cbd5e1"> Bangladesh…"  <tspan fill="#64748b"># Wikipedia REST, free</tspan></text></g>
+    <g class="b1"><text x="56" y="116" fill="#2dd4bf">$</text><text x="86" y="116" fill="#f1f5f9">opendata weather_forecast place=Paris</text><rect class="c1" x="84" y="92" width="500" height="32" fill="#0d1626"/></g>
+    <g class="o1"><text x="86" y="158" fill="#cbd5e1">{ "place": "Paris", "country": "France",</text><text x="86" y="192" fill="#cbd5e1">  "temperature_2m": 22.8, "humidity": 57,</text><text x="86" y="226" fill="#cbd5e1">  "wind_speed_10m": 5.2 }  <tspan fill="#64748b"># Open-Meteo, free</tspan></text></g>
+    <g class="b2"><text x="56" y="292" fill="#2dd4bf">$</text><text x="86" y="292" fill="#f1f5f9">opendata wikipedia_summary title=Paris</text><rect class="c2" x="84" y="268" width="510" height="32" fill="#0d1626"/></g>
+    <g class="o2"><text x="86" y="334" fill="#cbd5e1">"Paris is the capital and largest city of</text><text x="86" y="368" fill="#cbd5e1"> France…"  <tspan fill="#64748b"># Wikipedia REST, free</tspan></text></g>
     <g class="b3"><text x="56" y="434" fill="#2dd4bf">$</text><text x="86" y="434" fill="#f1f5f9">opendata list_sources</text><rect class="c3" x="84" y="410" width="290" height="32" fill="#0d1626"/></g>
     <g class="o3"><text x="86" y="476" fill="#2dd4bf">8 public sources · key required: none</text></g>
     <g class="b4"><text x="56" y="540" fill="#2dd4bf">$</text>

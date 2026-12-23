@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner-animated.svg" alt="OpenDataMCP — free public-data tools for AI agents" width="100%">
+  <img src="assets/banner-animated.svg?v=2" alt="OpenDataMCP — free public-data tools for AI agents" width="100%">
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@ cover login-walled social platforms (TikTok, Instagram, Amazon, …). If you
 need that data, use the platform's official API or a provider you pay for.
 
 <p align="center">
-  <img src="assets/architecture.svg" alt="How OpenDataMCP works" width="100%">
+  <img src="assets/architecture.svg?v=2" alt="How OpenDataMCP works" width="100%">
 </p>
 
 ## Contents
@@ -54,9 +54,9 @@ git clone https://github.com/thehackdesk/OpenDataMCP
 cd OpenDataMCP
 pip install .            # optional; or just use PYTHONPATH=src
 
-opendata weather_forecast place=Dhaka
+opendata weather_forecast place=Paris
 opendata hn_top limit=5
-opendata wikipedia_summary title=Dhaka lang=bn
+opendata wikipedia_summary title=Paris
 ```
 
 Requires Python 3.10+. No dependencies, no API key.
@@ -64,17 +64,17 @@ Requires Python 3.10+. No dependencies, no API key.
 ## Demo
 
 <p align="center">
-  <img src="assets/demo-animated.svg" alt="Animated terminal demo: weather, Wikipedia and source-list commands running with no API key" width="100%">
+  <img src="assets/demo-animated.svg?v=2" alt="Animated terminal demo: weather, Wikipedia and source-list commands running with no API key" width="100%">
 </p>
 
-Real output from `opendata weather_forecast place=Dhaka` (trimmed):
+Example output shape from `opendata weather_forecast place=Paris` (values vary):
 
 ```json
 {
-  "place": "Dhaka",
-  "country": "Bangladesh",
-  "latitude": 23.7104,
-  "longitude": 90.40744,
+  "place": "Paris",
+  "country": "France",
+  "latitude": 48.8566,
+  "longitude": 2.3522,
   "current": {
     "time": "2026-12-22T15:45",
     "temperature_2m": 22.8,
@@ -92,7 +92,7 @@ Real output from `opendata weather_forecast place=Dhaka` (trimmed):
 | `hn_search` | Search Hacker News | HN Algolia API |
 | `github_repo` | Public repository info | GitHub public API |
 | `github_search_repos` | Search public repositories | GitHub public API |
-| `wikipedia_summary` | Article summary (`lang` supported, e.g. `bn`) | Wikipedia REST API |
+| `wikipedia_summary` | Article summary (`lang` supported, e.g. `fr`) | Wikipedia REST API |
 | `arxiv_search` | Search papers | arXiv API |
 | `openalex_search` | Search scholarly works | OpenAlex API |
 | `crossref_search` | Search publications / DOIs | Crossref API |
@@ -122,8 +122,8 @@ with `PYTHONPATH` set to this repo's `src/` folder.
 opendata list
 opendata hn_top limit=5
 opendata github_repo owner=python repo=cpython
-opendata wikipedia_summary title=Dhaka lang=bn
-opendata weather_forecast place=Dhaka
+opendata wikipedia_summary title=Paris
+opendata weather_forecast place=Paris
 opendata rss_fetch url=https://example.com/feed.xml limit=5
 ```
 
@@ -234,5 +234,5 @@ see [SECURITY.md](SECURITY.md).
 MIT — see [LICENSE](LICENSE).
 
 <sub>README artwork is animated SVG (CSS/SMIL, no JavaScript) and respects
-`prefers-reduced-motion`; static versions are `assets/banner.svg` and
-`assets/architecture.svg`.</sub>
+`prefers-reduced-motion`; static versions are `assets/banner.svg?v=2` and
+`assets/architecture.svg?v=2`.</sub>
